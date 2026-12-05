@@ -9,6 +9,7 @@ import copy
 import inspect
 import itertools
 import math
+import re
 import warnings
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from typing import Any, cast, overload
@@ -681,7 +682,13 @@ class RasterLayer(RasterBase):
                 )
         if attr_name is None:
             num_bands = len(self.attributes)
-            attr_names = sorted(self.attributes)
+            # natural order, so that attribute_2 comes before attribute_10
+            attr_names = sorted(
+                self.attributes,
+                key=lambda n: [
+                    int(t) if t.isdigit() else t for t in re.split(r"(\d+)", n)
+                ],
+            )
         elif isinstance(attr_name, Sequence) and not isinstance(attr_name, str):
             num_bands = len(attr_name)
             attr_names = list(attr_name)

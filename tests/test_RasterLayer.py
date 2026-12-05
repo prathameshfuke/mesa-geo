@@ -541,6 +541,12 @@ class TestRasterLayer(unittest.TestCase):
                 self.single_band_path, self.model, attr_name=["a", "b"]
             )
 
+    def test_get_raster_keeps_band_order_with_ten_or_more_bands(self):
+        data = np.arange(12 * 3 * 4, dtype=float).reshape(12, 3, 4)
+        layer = mg.RasterLayer(4, 3, "epsg:4326", [0, 0, 4, 3], self.model)
+        layer.apply_raster(data)
+        np.testing.assert_array_equal(layer.get_raster(), data)
+
     def test_from_file_multiband_attr_name_none(self):
         layer = mg.RasterLayer.from_file(self.multi_band_path, self.model)
 
